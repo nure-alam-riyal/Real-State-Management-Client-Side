@@ -12,7 +12,7 @@ import { Helmet } from "react-helmet";
 const ManageUsers = () => {
   
     const axiosPrivate=usePrivetAxios()
-    const {data:allUser,isLoading ,refetch}=useQuery({
+    const {data:allUser=[],isLoading ,refetch}=useQuery({
         queryKey:['alluser',axiosPrivate],
         queryFn:async () => {
             const data=await axiosPrivate.get('/alluser')

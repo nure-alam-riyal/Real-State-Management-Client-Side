@@ -31,6 +31,7 @@ This project is the **front-end** implementation of the real estate platform, wi
 ## 📜 **Table of Contents**  
 
 - [🚀 Features](#-features)  
+- [🏗️ System Architecture and Data Flow](#-system-architecture-and-data-flow)
 - [🌍 Live Demo](#-live-demo)  
 - [🔧 Installation](#-installation)  
 - [🎮 Usage](#-usage)  
@@ -53,6 +54,126 @@ This project is the **front-end** implementation of the real estate platform, wi
 ✔ **Property Listing Management** (for Agents & Admin)  
 ✔ **Favorites & Wishlist** (for Customers)  
 ✔ **Notifications & Alerts** (React Hot Toast & SweetAlert2)  
+
+---
+
+## 🏗️ **System Architecture and Data Flow**
+
+The diagrams below describe the client-side architecture and the inventory and
+purchase flows implemented by this application. The backend API is hosted
+separately and is not included in this repository, so its internal services and
+database are represented as a single API boundary.
+
+### **System Architecture**
+
+```mermaid
+flowchart LR
+    subgraph Users["Platform users"]
+        Customer["Customer"]
+        Agent["Agent"]
+        Admin["Admin"]
+    end
+
+    subgraph Client["Dream Nest client (React + Vite)"]
+        UI["Pages and dashboard UI"]
+        Routes["React Router and role guards"]
+        AuthState["AuthProvider and useAuth"]
+        PublicHTTP["Public Axios client"]
+        PrivateHTTP["Private Axios client"]
+        Query["TanStack Query"]
+        StripeJS["Stripe Elements and Stripe.js"]
+    end
+
+    Firebase["Firebase Authentication"]
+    API["Hosted Dream Nest API"]
+    ImageHost["ImgBB image upload API"]
+    Stripe["Stripe payment platform"]
+    Data["Backend data store (implementation outside this repository)"]
+
+    Customer --> UI
+    Agent --> UI
+    Admin --> UI
+    UI --> Routes
+    Routes --> AuthState
+    AuthState <--> Firebase
+    AuthState --> PublicHTTP
+    UI --> Query
+    Query --> PrivateHTTP
+    UI --> PrivateHTTP
+    PrivateHTTP --> API
+    PublicHTTP --> API
+    UI --> ImageHost
+    UI --> StripeJS
+    StripeJS <--> Stripe
+    API <--> Data
+```
+
+### **Inventory Module Data Flow**
+
+In this real-estate application, the inventory consists of property listings
+(rather than warehouse stock quantities).
+
+```mermaid
+flowchart TD
+    Agent["Agent"] --> Form["Add or update property form"]
+    Form --> Upload["Upload property image"]
+    Upload --> ImgBB["ImgBB image upload API"]
+    ImgBB -->|Image URL| Form
+    Form -->|POST /property| API["Hosted Dream Nest API"]
+    API -->|Persist listing| Store["Backend data store"]
+
+    Admin["Admin"] --> Review["Manage properties dashboard"]
+    Review -->|GET /property| API
+    API -->|Property listings and verification status| Review
+    Review -->|PATCH /property-varification/:id<br/>verified or rejected| API
+    API -->|Update listing status| Store
+
+    Customer["Customer"] --> Browse["Browse, search, and sort properties"]
+    Browse -->|GET /allProperties| API
+    API -->|Listings| Browse
+    Browse --> Details["Property details"]
+    Details -->|GET /oneproperty/:id| API
+    API -->|Listing details| Details
+```
+
+### **E-Commerce Module Data Flow**
+
+The purchase flow starts with a customer offer. The agent reviews the request;
+accepted offers can proceed to Stripe checkout, after which the client records a
+successful payment as an order.
+
+```mermaid
+flowchart TD
+    Customer["Customer"] --> Browse["Browse property listings"]
+    Browse --> Wishlist["Save property to wishlist"]
+    Wishlist --> OfferForm["Submit offer"]
+    OfferForm -->|POST /offer<br/>offer, buyer, and property details| API["Hosted Dream Nest API"]
+    API --> Store["Backend data store"]
+
+    Agent["Agent"] --> Requests["Review requested properties"]
+    Requests -->|GET /agentOffer/:email| API
+    API -->|Offer and buying status| Requests
+    Requests -->|PATCH /offerStatusChange<br/>accept or reject| API
+    API --> Store
+
+    API -->|Accepted offer status| CustomerView["Customer purchase dashboard"]
+    CustomerView -->|GET /offer/:email| API
+    CustomerView --> Checkout["Checkout"]
+    Checkout -->|GET /offer1/:id| API
+    API -->|Offer amount and property details| Checkout
+
+    Checkout -->|Payment confirmation| Stripe["Stripe"]
+    Stripe -->|Payment result| Checkout
+    Checkout -->|On success: POST /payment-order| API
+    API -->|Save payment order| Store
+    API -->|Order result| CustomerView
+```
+
+**Integration boundary:** Firebase Authentication provides client authentication;
+the application sends data to the hosted API through Axios. Stripe processes
+payments, and ImgBB stores uploaded listing images. API-side authorization,
+validation, payment-intent handling, and persistence are outside this
+client-side repository.
 
 ---
 
@@ -190,5 +311,3 @@ This project is licensed under the **MIT License**.
 ✨ **Happy Coding!** 🚀  
 
 ---
-
-

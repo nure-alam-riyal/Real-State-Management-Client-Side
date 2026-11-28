@@ -31,6 +31,7 @@ navigate('/login')
         }
     })
     //console.log(min)
+
     useEffect(() => {
         axiosPrivate.get(`/allProperties?search=${search}`).then(res => setAllProperty(res.data))
     }, [axiosPrivate, search])
@@ -50,7 +51,9 @@ navigate('/login')
                         <li className="btn bg-yellow-300" onClick={()=>setMin('range')}>Price Range(mix)</li>
                     </ul>
                 </div></div>
-                <div className=" w-2/3 mx-auto"><input capture className="border px-3 w-full py-4 rounded-xl " type="text" defaultValue={search} onChange={(e) => setSearch(e.target.value)} name="" placeholder="search by location" id="" /></div>
+                <div className=" w-2/3 mx-auto">
+                <input capture className="border px-3 w-full py-4 rounded-xl " type="text" defaultValue={search} onChange={(e) => setSearch(e.target.value)} name="" placeholder="search by location" id="" />
+                </div>
             </div>
             <div className="grid lg:grid-cols-3 xl:grid-cols-4 md:grid-cols-2 gap-3 grid-cols-1">
                 {
@@ -58,11 +61,7 @@ navigate('/login')
                 }
             </div>
             <div className="w-full flex justify-center items-center my-5">
-                <div className="join w-full flex gap-0">
-  <button  disabled={count===1} onClick={()=>setCount(count-1)} className="join-item btn">Previous Page({count-1})</button>
-  <button disabled={allProperties?.length<(count-1)*8} onClick={()=>setCount(count)} className="join-item btn">Page {count}</button>
-  <button disabled={allProperties?.length<(count+1)*8} onClick={()=>setCount(count+1)} className="join-item btn">Next Page({count+1})</button>
-</div>
+                
             </div>
 
         </div>

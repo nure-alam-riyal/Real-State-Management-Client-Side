@@ -22,7 +22,6 @@ const {user}=useAuth()
   const handleOfferStatus = async (id, customerEmail,status) => {
     axiosPrivate.patch(`/offerStatusChange`, { id, customerEmail,status })
       .then(res => {
-        
         if(res.data.modifiedCount){
           toast.success('Request updated')
           //console.log(res.data.modifiedCount)
@@ -80,7 +79,7 @@ const {user}=useAuth()
            } */}
                     {
                      property?.buyingStatus === 'Pending For Buy' ? <button onClick={() => handleOfferStatus(property?.propertyId, property?.customerEmail, "accepted")} className="btn bg-yellow-200 ">Accept</button>:''}
-                    {property?.buyingStatus === 'Pending For Buy' ? <button onClick={() => handleOfferStatus(property._id, property?.customerEmail, "rejected")} className="btn  bg-red-400">Reject</button>:""}
+                    {property?.buyingStatus === 'Pending For Buy' ? <button onClick={() => handleOfferStatus(property?.propertyId, property?.customerEmail, "rejected")} className="btn  bg-red-400">Reject</button>:""}
                     {property?.buyingStatus !== 'Pending For Buy' && <button className="btn  bg-slate-200">{property?.buyingStatus}</button>}
                   </div>
                 </td>

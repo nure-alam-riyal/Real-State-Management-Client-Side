@@ -7,14 +7,16 @@ import useAuth from '../Hooks/useAuth'
 import toast from "react-hot-toast";
 
 import SectionTitle from "./Shared/SectionTitle";
-import axios from "axios";
+// import axios from "axios";
 import { Navigate } from "react-router-dom";
+import PropTypes from "prop-types";
 
 
 const CheckForm = ({offerProperty}) => {
-  const navigate=Navigate()
+  // const navigate=Navigate()
   const {user}=useAuth()
 const [error,setError]=useState('')
+
 const {offerRange,propertyName,location,offerDate,_id,propertyId,agentEmail}=offerProperty || {}
 // const [client,setClientSecret]=useState('')
     const stripe = useStripe();
@@ -23,49 +25,57 @@ const {offerRange,propertyName,location,offerDate,_id,propertyId,agentEmail}=off
   
 // useEffect(()=>{
 //        axiosPrivate.post('/create-Intent-server',{price:offerRange}).then((res)=>{
-//         setClientSecret(res.data.clientSecret)})
+//         setClientSecret(res?.data?.clientSecret)})
 
 // },[axiosPrivate, offerRange])
-// //console.log(offerProperty)
-// if(offerRange<=0){
-  const {data:client={},isLoading}=useQuery({
-    queryKey:["create-Intent-server1",offerRange],
-    queryFn:async () => {
-      if(offerRange>=0){
-        const data=   await axiosPrivate.post('/create-Intent-server1',{price:offerRange})
+// console.log(offerProperty)
+// // if(offerRange<=0){
+// //   const {data:client={},isLoading}=useQuery({
+// //     queryKey:["create-Intent-server1",offerRange],
+// //     queryFn:async () => {
+// //       if(offerRange>=0){
+// //         const data=   await axiosPrivate.post('/create-Intent-server1',{price:offerRange})
            
-        // const data=   await axios.post('https://real-state-server-side-fawn.vercel.appp/create-Intent-server1',{price:offerRange})
+// //         // const data=   await axios.post('https://real-state-server-side-fawn.vercel.appp/create-Intent-server1',{price:offerRange})
            
-    return data.data
+// //     return data.data
 
-      }
-    }
-  })
-// }
-// console.log(client,offerProperty)
+// //       }
+// //     }
+// //   })
+// // }
+const { data:client={}, isLoading } = useQuery({
+  queryKey: ["/create-Intent-server1", offerRange],
+  enabled: offerRange <= 0, // ✅ this controls execution
+  queryFn: async () => {
+    const { data } = await axiosPrivate.post('/create-Intent-server1', { price: offerRange });
+    return data;
+  },
+});
+console.log(client,stripe)
 if(isLoading) <LoadingSpin></LoadingSpin>
 
-  // //console.log(offerRange,client.clientSecret,user)
+  console.log(offerRange,client?.clientSecret)
     const handleSubmit = async (event) => {
-      // Block native form submission.
+//       // Block native form submission.
       event.preventDefault();
   
       if (!stripe || !elements) {
-        // Stripe.js has not loaded yet. Make sure to disable
-        // form submission until Stripe.js has loaded.
+//         // Stripe.js has not loaded yet. Make sure to disable
+//         // form submission until Stripe.js has loaded.
         return;
       }
   
-      // Get a reference to a mounted CardElement. Elements knows how
-      // to find your CardElement because there can only ever be one of
-      // each type of element.
+//       // Get a reference to a mounted CardElement. Elements knows how
+//       // to find your CardElement because there can only ever be one of
+//       // each type of element.
       const card = elements.getElement(CardElement);
   
       if (card == null) {
         return;
       }
   
-      // Use your card Element with other Stripe.js APIs
+//       // Use your card Element with other Stripe.js APIs
       const {error, paymentMethod} = await stripe.createPaymentMethod({
         type: 'card',
         card,
@@ -88,8 +98,6 @@ if(isLoading) <LoadingSpin></LoadingSpin>
         }
     })
     if(confirmError) return
-
-
     else{
       //console.log(paymentIntent)
       const paymentInfo={
@@ -108,7 +116,7 @@ if(isLoading) <LoadingSpin></LoadingSpin>
       
       axiosPrivate.post('/payment-order',paymentInfo)
       .then((res)=>{
-        navigate('/')
+        // navigate('/')
         //console.log(paymentIntent,res)
  if(res.data.insertedId){
   toast.success('payment Successful')
@@ -142,7 +150,9 @@ if(isLoading) <LoadingSpin></LoadingSpin>
             },
           }}
         />
-        <button type="submit" className="bg-blue-500 btn  px-8 my-5" disabled={!stripe || !client}>
+        <button type="submit" className="bg-blue-500 btn  px-8 my-5" 
+        disabled={!stripe || !client}
+        >
           Pay
         </button>
         <p>{error}</p>
@@ -150,5 +160,8 @@ if(isLoading) <LoadingSpin></LoadingSpin>
       </div>
     );
 };
-
+CheckForm.propTypes={
+  offerProperty:PropTypes.object,
+ 
+}
 export default CheckForm;

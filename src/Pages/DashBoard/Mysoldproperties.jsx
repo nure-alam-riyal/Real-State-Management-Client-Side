@@ -52,7 +52,7 @@ const Mysoldproperties = () => {
   pdf.addImage(imgData, 'PNG', 0, 10, imgWidth, imgHeight);
 
   // Step 4: Save
-  pdf.save('document.pdf');
+  pdf.save('mysold Property.pdf');
    
     }
     if(isLoading) return <LoadingSpin></LoadingSpin>
